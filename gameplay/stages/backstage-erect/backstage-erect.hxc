@@ -1,0 +1,169 @@
+import flixel.FlxG;
+import funkin.Conductor;
+import funkin.play.stage.Stage;
+
+class BackstageErectStage extends Stage
+{
+  var defaultColors:Array<Int> = [
+    0xFFFF214E,
+    0xFF3FE1F2,
+    0xFFEB28C6,
+    0xFF4AFF78
+  ];
+  var defaultBeats:Int = 4;
+  var defaultGlowMax:Float = 1.0;
+  var defaultGlowMin:Float = 0.6;
+
+  var screenName:String = "TV's Screens";
+  var glowName:String = "TV's Glow";
+  var eventKind:String = 'ScreenColors';
+
+  var colors:Array<Int> = [];
+  var beatsPerChange:Int = 4;
+  var glowMax:Float = 1.0;
+  var glowMin:Float = 0.6;
+
+  var screen = null;
+  var glow = null;
+  var glowBaseAlpha:Float = 1.0;
+  var fadeLevel:Float = 1.0;
+  var curColor:Int = -1;
+  var beatCount:Int = 0;
+
+  public function new()
+  {
+    super('backstage-erect');
+  }
+
+  override function buildStage()
+  {
+    super.buildStage();
+
+    screen = getNamedProp(screenName);
+    glow = getNamedProp(glowName);
+    if (glow != null) glowBaseAlpha = glow.alpha;
+
+    resetSettings();
+  }
+
+  function resetSettings():Void
+  {
+    colors = defaultColors.copy();
+    beatsPerChange = defaultBeats;
+    glowMax = defaultGlowMax;
+    glowMin = defaultGlowMin;
+    curColor = -1;
+    changeColor();
+  }
+
+  function changeColor():Void
+  {
+    beatCount = 0;
+    if (colors.length == 0) return;
+
+    var next:Int = FlxG.random.int(0, colors.length - 1);
+    if (colors.length > 1)
+    {
+      while (next == curColor)
+        next = FlxG.random.int(0, colors.length - 1);
+    }
+    curColor = next;
+
+    if (screen != null) screen.color = colors[curColor];
+    if (glow != null) glow.color = colors[curColor];
+
+    fadeLevel = glowMax;
+    applyFade();
+  }
+
+  function applyFade():Void
+  {
+    if (glow != null) glow.alpha = glowBaseAlpha * fadeLevel;
+  }
+
+  function parseColors(text:String):Array<Int>
+  {
+    var result:Array<Int> = [];
+    if (text == null) return result;
+
+    var parts:Array<String> = StringTools.replace(StringTools.replace(text, ';', ','), ' ', ',').split(',');
+    for (part in parts)
+    {
+      var hex:String = StringTools.trim(part);
+      if (StringTools.startsWith(hex, '#')) hex = hex.substr(1);
+      if (StringTools.startsWith(hex.toLowerCase(), '0x')) hex = hex.substr(2);
+      if (hex.length == 8) hex = hex.substr(2);
+      if (hex.length != 6) continue;
+
+      var value = Std.parseInt('0x' + hex);
+      if (value == null) continue;
+      result.push(0xFF000000 | value);
+    }
+    return result;
+  }
+
+  function applyEvent(data):Void
+  {
+    var beats = data.getInt('beats');
+    if (beats != null && beats > 0) beatsPerChange = beats;
+
+    var parsed:Array<Int> = parseColors(data.getString('colors'));
+    if (parsed.length > 0) colors = parsed;
+
+    var max = data.getFloat('glowMax');
+    if (max != null) glowMax = Math.max(0, Math.min(1, max));
+
+    var min = data.getFloat('glowMin');
+    if (min != null) glowMin = Math.max(0, Math.min(1, min));
+
+    if (glowMin > glowMax) glowMin = glowMax;
+
+    var now = data.getBool('changeNow');
+    if (now == null || now == true)
+    {
+      curColor = -1;
+      changeColor();
+    }
+    else
+    {
+      if (curColor >= colors.length) curColor = -1;
+      fadeLevel = Math.max(glowMin, Math.min(glowMax, fadeLevel));
+      applyFade();
+    }
+  }
+
+  override function onSongEvent(event:SongEventScriptEvent):Void
+  {
+    super.onSongEvent(event);
+
+    if (event.eventData == null || event.eventData.eventKind != eventKind) return;
+    applyEvent(event.eventData);
+  }
+
+  override function onSongRetry(event:SongRetryEvent):Void
+  {
+    super.onSongRetry(event);
+    resetSettings();
+  }
+
+  override function onUpdate(event:UpdateScriptEvent):Void
+  {
+    super.onUpdate(event);
+
+    if (glow == null || fadeLevel <= glowMin) return;
+
+    var fadeTime:Float = (Conductor.instance.beatLengthMs / 1000) * beatsPerChange;
+    if (fadeTime <= 0) return;
+
+    fadeLevel = Math.max(glowMin, fadeLevel - (glowMax - glowMin) * event.elapsed / fadeTime);
+    applyFade();
+  }
+
+  override function onBeatHit(event:SongTimeScriptEvent):Void
+  {
+    super.onBeatHit(event);
+
+    beatCount++;
+    if (beatCount >= beatsPerChange) changeColor();
+  }
+}

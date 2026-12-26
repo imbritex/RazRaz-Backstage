@@ -1,0 +1,435 @@
+import flixel.FlxG;
+import flixel.tweens.FlxEase;
+import flixel.tweens.FlxTween;
+import funkin.data.event.SongEventSchema;
+import funkin.data.song.SongData.SongEventData;
+import funkin.Conductor;
+import funkin.audio.FunkinSound;
+import funkin.graphics.FunkinSprite;
+import funkin.play.scoring.Scoring;
+import funkin.util.Constants;
+import funkin.util.TouchUtil;
+import funkin.play.PlayState;
+import funkin.play.event.SongEvent;
+import funkin.assets.Paths as NewPaths;
+import funkin.assets.Assets.AssetType;
+import funkin.assets.Paths.AssetPath;
+
+class PressSpaceSongEvent extends SongEvent
+{
+  var waiting:Bool = false;
+  var prompt:FunkinSprite = null;
+  var promptY:Float = 0;
+  var promptScale:Float = 0.7;
+  var drainEasy:Float = 0.2;
+  var drainNormal:Float = 0.4;
+  var drainHard:Float = 0.6;
+  var drainFloor:Float = 0;
+  var songHasEvent:Bool = false;
+  var dadIntro:String = 'staringGf';
+  var dadHold:String = 'staringGf-hold';
+  var gfIntro:String = 'confused';
+  var gfHold:String = 'confused-hold';
+  var attackSound:String = 'gameplay/sounds/mic-ass';
+
+  public function new()
+  {
+    super('PressSpace');
+  }
+
+  override function getTitle():String
+  {
+    return 'Press Space (Razori)';
+  }
+
+  override function getEventSchema():SongEventSchema
+  {
+    return new SongEventSchema([]);
+  }
+
+  override function queryAssets(type:AssetType, data:SongEventData):Array<AssetPath>
+  {
+    var results:Array<AssetPath> = super.queryAssets(type, data);
+    if (type == AssetType.IMAGE) results.push(NewPaths.image(promptImage()));
+    if (type == AssetType.SOUND) results.push(NewPaths.sound(attackSound));
+    return results;
+  }
+
+  function promptImage():String
+  {
+    #if mobile
+    return 'gameplay/general/tap-here';
+    #else
+    return 'gameplay/general/press-space';
+    #end
+  }
+
+  override function handleEvent(data:SongEventData):Void
+  {
+    if (PlayState.instance == null || PlayState.instance.currentStage == null) return;
+    if (waiting) return;
+
+    waiting = true;
+    var stage = PlayState.instance.currentStage;
+    playIntro(stage.getDad(), dadIntro, dadHold);
+    playIntro(stage.getGirlfriend(), gfIntro, gfHold);
+    showPrompt();
+  }
+
+  function holdAnimations():Void
+  {
+    var stage = PlayState.instance.currentStage;
+    forceHold(stage.getDad(), dadIntro, dadHold);
+    forceHold(stage.getGirlfriend(), gfIntro, gfHold);
+  }
+
+  function playIntro(character, intro:String, hold:String):Void
+  {
+    if (character == null) return;
+    character.canPlayOtherAnims = true;
+    character.holdTimer = 0;
+    character.playAnimation(character.hasAnimation(intro) ? intro : hold, true, true);
+    character.canPlayOtherAnims = false;
+  }
+
+  function forceHold(character, intro:String, hold:String):Void
+  {
+    if (character == null) return;
+    var current:String = character.getCurrentAnimation();
+    if (current == intro && !character.isAnimationFinished())
+    {
+      character.canPlayOtherAnims = false;
+      return;
+    }
+    if (current != hold)
+    {
+      character.canPlayOtherAnims = true;
+      character.playAnimation(hold, true, true);
+    }
+    character.canPlayOtherAnims = false;
+  }
+
+  function playReaction(character, animName:String):Void
+  {
+    if (character == null) return;
+    character.canPlayOtherAnims = true;
+    character.holdTimer = 0;
+    character.playAnimation(animName, true, true);
+  }
+
+  function showPrompt():Void
+  {
+    var game = PlayState.instance;
+
+    prompt = FunkinSprite.create(0, 0, promptImage());
+    prompt.cameras = [game.camHUD];
+    prompt.scrollFactor.set(0, 0);
+    prompt.zIndex = 1000;
+    prompt.scale.set(promptScale, promptScale);
+    prompt.updateHitbox();
+    prompt.x = (FlxG.width - prompt.width) / 2;
+
+    var bar = game.healthBarBG;
+    var margin:Float = 12;
+    if (bar != null && bar.y > FlxG.height / 2)
+    {
+      var top:Float = bar.y - 75;
+      if (game.iconP1 != null) top = Math.min(top, game.iconP1.y);
+      if (game.iconP2 != null) top = Math.min(top, game.iconP2.y);
+      promptY = top - prompt.height - margin;
+    }
+    else
+    {
+      promptY = FlxG.height - prompt.height - margin * 3;
+    }
+
+    prompt.y = promptY;
+    prompt.alpha = 0;
+    game.add(prompt);
+
+    var sprite = prompt;
+    FlxTween.tween(sprite, {alpha: 1}, 0.12);
+    FlxTween.tween(sprite, {y: promptY - 30}, 0.16,
+      {
+        ease: FlxEase.quadOut,
+        onComplete: function(_) {
+          FlxTween.tween(sprite, {y: promptY}, 0.22, {ease: FlxEase.bounceOut});
+        }
+      });
+  }
+
+  function takePrompt()
+  {
+    if (prompt == null) return null;
+
+    var sprite = prompt;
+    prompt = null;
+    FlxTween.cancelTweensOf(sprite);
+    FlxTween.cancelTweensOf(sprite.scale);
+    return sprite;
+  }
+
+  function removePrompt(sprite):Void
+  {
+    if (PlayState.instance != null) PlayState.instance.remove(sprite, true);
+    sprite.destroy();
+  }
+
+  function hidePrompt():Void
+  {
+    var sprite = takePrompt();
+    if (sprite == null) return;
+
+    sprite.scale.set(promptScale, promptScale);
+    sprite.acceleration.y = 550;
+    sprite.velocity.y = -FlxG.random.int(140, 175);
+    sprite.velocity.x = -FlxG.random.int(0, 10);
+
+    FlxTween.tween(sprite, {alpha: 0}, 0.2,
+      {
+        startDelay: Conductor.instance.beatLengthMs * 0.001,
+        onComplete: function(_) {
+          removePrompt(sprite);
+        }
+      });
+  }
+
+  function dropPrompt():Void
+  {
+    var sprite = takePrompt();
+    if (sprite == null) return;
+
+    FlxTween.tween(sprite, {angle: FlxG.random.bool(50) ? 28 : -28, y: sprite.y + 160, alpha: 0}, 0.7,
+      {
+        ease: FlxEase.quadIn,
+        onComplete: function(_) {
+          removePrompt(sprite);
+        }
+      });
+  }
+
+  function release(character, backToIdle:Bool):Void
+  {
+    if (character == null) return;
+    character.canPlayOtherAnims = true;
+    if (backToIdle) character.dance(true);
+  }
+
+  function cancel():Void
+  {
+    waiting = false;
+    dropPrompt();
+
+    var stage = PlayState.instance.currentStage;
+    if (stage == null) return;
+
+    release(stage.getDad(), false);
+    release(stage.getGirlfriend(), true);
+  }
+
+  function drainHealth(elapsed:Float):Void
+  {
+    var game = PlayState.instance;
+    var dad = game.currentStage.getDad();
+    if (dad == null || dad.getCurrentAnimation() != dadHold) return;
+
+    if (game.health > drainFloor) game.health = Math.max(drainFloor, game.health - drainRate() * elapsed);
+  }
+
+  function difficulty():String
+  {
+    if (PlayState.instance == null || PlayState.instance.currentDifficulty == null) return 'normal';
+    return PlayState.instance.currentDifficulty.toLowerCase();
+  }
+
+  function drainRate():Float
+  {
+    switch (difficulty())
+    {
+      case 'easy':
+        return drainEasy;
+      case 'normal':
+        return drainNormal;
+      default:
+        return drainHard;
+    }
+  }
+
+  function canPunishSpace():Bool
+  {
+    var game = PlayState.instance;
+    if (!songHasEvent || difficulty() != 'hard') return false;
+    if (game.isInCutscene || game.isBotPlayMode) return false;
+    return Conductor.instance.songPosition > 0;
+  }
+
+  function punishSpace():Void
+  {
+    var game = PlayState.instance;
+
+    @:privateAccess
+    game.applyScore(Scoring.getMissScore(), 'miss', Constants.HEALTH_MISS_PENALTY, true);
+
+    if (game.vocals != null) game.vocals.playerVolume = 0;
+    FunkinSound.playOnce(NewPaths.soundRandom('gameplay/general/sounds/miss-note-', 1, 3).toFlxSoundAsset(), FlxG.random.float(0.5, 0.6));
+
+    var bf = game.currentStage.getBoyfriend();
+    if (bf != null && bf.canPlayOtherAnims)
+    {
+      var dirs = ['LEFT', 'DOWN', 'UP', 'RIGHT'];
+      bf.playAnimation('sing' + dirs[FlxG.random.int(0, 3)] + 'miss', true);
+    }
+  }
+
+  function pressedPrompt():Bool
+  {
+    #if mobile
+    return prompt != null && TouchUtil.justPressed && TouchUtil.overlapsComplex(prompt, PlayState.instance.camHUD);
+    #else
+    return FlxG.keys.justPressed.SPACE;
+    #end
+  }
+
+  function resolve():Void
+  {
+    waiting = false;
+    hidePrompt();
+
+    var stage = PlayState.instance.currentStage;
+    if (stage == null) return;
+
+    FunkinSound.playOnce(NewPaths.sound(attackSound).toFlxSoundAsset(), 1.0);
+    playReaction(stage.getBoyfriend(), 'attack');
+    playReaction(stage.getDad(), 'hit');
+    playReaction(stage.getGirlfriend(), 'duck');
+  }
+
+  function reset():Void
+  {
+    waiting = false;
+    if (prompt != null)
+    {
+      FlxTween.cancelTweensOf(prompt);
+      FlxTween.cancelTweensOf(prompt.scale);
+      if (PlayState.instance != null) PlayState.instance.remove(prompt, true);
+      prompt.destroy();
+      prompt = null;
+    }
+  }
+
+  override function onUpdate(event:UpdateScriptEvent):Void
+  {
+    super.onUpdate(event);
+
+    if (PlayState.instance == null || PlayState.instance.currentStage == null) return;
+
+    if (!waiting)
+    {
+      #if !mobile
+      if (FlxG.keys.justPressed.SPACE && canPunishSpace()) punishSpace();
+      #end
+      return;
+    }
+
+    if (pressedPrompt())
+    {
+      resolve();
+      return;
+    }
+
+    holdAnimations();
+    drainHealth(event.elapsed);
+  }
+
+  override function onNoteHit(event:HitNoteScriptEvent):Void
+  {
+    super.onNoteHit(event);
+
+    if (!waiting || event.note == null || event.note.noteData == null) return;
+    if (PlayState.instance == null || PlayState.instance.currentStage == null) return;
+
+    if (event.note.noteData.getMustHitNote())
+    {
+      blockHealthGain(event);
+      return;
+    }
+
+    cancel();
+  }
+
+  override function onNoteHoldHit(event:HoldNoteScriptEvent):Void
+  {
+    super.onNoteHoldHit(event);
+
+    if (!waiting || event.holdNote == null || event.holdNote.noteData == null) return;
+    if (!event.holdNote.noteData.getMustHitNote()) return;
+
+    blockHealthGain(event);
+  }
+
+  function blockHealthGain(event):Void
+  {
+    if (!isStaring()) return;
+    if (event.healthChange > 0) event.healthChange = 0;
+  }
+
+  function isStaring():Bool
+  {
+    if (PlayState.instance == null || PlayState.instance.currentStage == null) return false;
+    var dad = PlayState.instance.currentStage.getDad();
+    if (dad == null) return false;
+    var current:String = dad.getCurrentAnimation();
+    return current == dadIntro || current == dadHold;
+  }
+
+  override function onBeatHit(event:SongTimeScriptEvent):Void
+  {
+    super.onBeatHit(event);
+
+    if (!waiting || prompt == null) return;
+
+    FlxTween.cancelTweensOf(prompt.scale);
+    prompt.scale.set(promptScale * 1.08, promptScale * 1.08);
+    FlxTween.tween(prompt.scale, {x: promptScale, y: promptScale}, 0.2, {ease: FlxEase.quadOut});
+  }
+
+  override function onSongLoaded(event:SongLoadScriptEvent):Void
+  {
+    super.onSongLoaded(event);
+
+    songHasEvent = false;
+    if (event.events == null) return;
+    for (songEvent in event.events)
+    {
+      if (songEvent.eventKind == id)
+      {
+        songHasEvent = true;
+        break;
+      }
+    }
+  }
+
+  override function onSongRetry(event:SongRetryEvent):Void
+  {
+    super.onSongRetry(event);
+    reset();
+  }
+
+  override function onSongEnd(event:ScriptEvent):Void
+  {
+    super.onSongEnd(event);
+    reset();
+  }
+
+  override function onGameOver(event:ScriptEvent):Void
+  {
+    super.onGameOver(event);
+    reset();
+  }
+
+  override function onDestroy(event:ScriptEvent):Void
+  {
+    super.onDestroy(event);
+    reset();
+  }
+}

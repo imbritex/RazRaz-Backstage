@@ -1,0 +1,45 @@
+{
+ "version": "2.2.9",
+ "songName": "Scissoring (Pico Mix)",
+ "artist": "SakiProd",
+ "charter": "DiegoT",
+ "offsets": { },
+ "playData": {
+  "difficulties": [
+   "easy",
+   "normal",
+   "hard"
+  ],
+  "characters": {
+   "player": "pico-playable",
+   "girlfriend": "nene",
+   "opponent": "razori",
+   "instrumental": "pico",
+   "opponentVocals": [
+    "razori"
+   ],
+   "playerVocals": [
+    "pico-playable"
+   ]
+  },
+  "stage": "backstage-erect",
+  "noteStyle": "funkin",
+  "ratings": {
+   "easy": 4,
+   "normal": 5,
+   "hard": 7
+  },
+  "album": "razraz-ost",
+  "stickerPack": "standard-pico",
+  "previewEnd": 0.122451696867079
+ },
+ "generatedBy": "Friday Night Funkin' - v0.8.7",
+ "timeChanges": [
+  {
+   "t": 0,
+   "b": 0,
+   "bpm": 176,
+   "bt": [4, 4, 4, 4]
+  }
+ ]
+}

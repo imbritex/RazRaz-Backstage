@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "name": "RazRaz Backstage OST Vol. 1",
+  "artists": [
+    "SakiProd"
+  ],
+  "albumOSTName": "UNOFFICIAL OST",
+  "albumArtAsset": "ui/freeplay/albums/razraz-ost",
+  "albumTitleAsset": "ui/freeplay/albums/razraz-ost-text",
+  "albumTitleOffsets": [10, 0]
+}

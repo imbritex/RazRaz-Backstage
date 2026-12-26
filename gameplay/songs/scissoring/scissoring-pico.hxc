@@ -1,0 +1,23 @@
+import funkin.modding.module.ModuleHandler;
+import funkin.play.song.Song;
+import funkin.save.Save;
+
+class ScissoringPicoMixSong extends Song
+{
+  public function new()
+  {
+    super('scissoring',
+    {
+      variation: 'pico'
+    });
+  }
+
+  public override function isSongNew(currentDifficulty:String, currentVariation:String):Bool
+  {
+    if (currentDifficulty == 'easy' || currentDifficulty == 'normal' || currentDifficulty == 'hard')
+    {
+      return !Save.instance.hasBeatenSong(this.id, null, '');
+    }
+    return false;
+  }
+}

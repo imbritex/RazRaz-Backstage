@@ -1,0 +1,39 @@
+[
+  {
+    "op": "replace",
+    "path": "/renderType",
+    "value": "multianimateatlas"
+  },
+  {
+    "op": "add",
+    "path": "/animations/-",
+    "value": {
+      "name": "confused",
+      "assetPath": "gameplay/characters/gf/gf-custom-assets",
+      "prefix": "Confused",
+	  "offsets": [-38, -5]
+    }
+  },
+  {
+    "op": "add",
+    "path": "/animations/-",
+    "value": {
+      "name": "confused-hold",
+      "assetPath": "gameplay/characters/gf/gf-custom-assets",
+      "prefix": "Confused",
+	  "frameIndices": [18],
+	  "looped": true,
+	  "offsets": [-38, -5]
+    }
+  },
+  {
+    "op": "add",
+    "path": "/animations/-",
+    "value": {
+      "name": "duck",
+      "assetPath": "gameplay/characters/gf/gf-custom-assets",
+      "prefix": "Duck",
+	  "offsets": [-38, -5]
+    }
+  }
+]

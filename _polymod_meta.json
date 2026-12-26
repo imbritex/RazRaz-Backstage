@@ -1,0 +1,35 @@
+{
+  "title": "RazRaz Backstage",
+  "id": "razori-mod",
+  "description": "Razori, the cute lesbian girl! A little too... lesbian.",
+  "contributors": [
+    {
+      "name": "DiegoT",
+      "role": "Artist, Pixel Artist, Animator, Charter, Coder",
+      "url": "https://x.com/Diegot_diez"
+    },
+    {
+      "name": "SakiProd",
+      "role": "Composer, Cover Artist",
+      "url": "https://x.com/SakiProd"
+    },
+	{
+      "name": "Floydatron",
+      "role": "BG Artist",
+      "url": "https://x.com/floydatron"
+    },
+    {
+      "name": "Britex",
+      "role": "Coder",
+      "url": "https://x.com/ImBritex"
+    },
+    {
+      "name": "Gur0906",
+      "role": "Helped with two (2) sketches",
+      "url": "https://x.com/gur_madness"
+    }
+  ],
+  "api_version": "0.9.0",
+  "mod_version": "1.0.0",
+  "license": "Apache-2.0"
+}

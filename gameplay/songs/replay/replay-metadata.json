@@ -1,0 +1,43 @@
+{
+ "version": "2.2.9",
+ "songName": "Replay",
+ "artist": "SakiProd",
+ "charter": "DiegoT",
+ "playData": {
+  "difficulties": [
+   "easy",
+   "normal",
+   "hard"
+  ],
+  "characters": {
+   "player": "bf",
+   "girlfriend": "gf",
+   "opponent": "razori",
+   "opponentVocals": [
+    "razori"
+   ],
+   "playerVocals": [
+    "bf"
+   ]
+  },
+  "stage": "backstage",
+  "noteStyle": "funkin",
+  "ratings": {
+   "easy": 2,
+   "normal": 3,
+   "hard": 4
+  },
+  "album": "razraz-ost",
+  "stickerPack": "standard-bf",
+  "previewEnd": 0.122277034222362
+ },
+ "generatedBy": "Friday Night Funkin' - v0.8.7",
+ "timeChanges": [
+  {
+   "t": 0,
+   "b": 0,
+   "bpm": 93,
+   "bt": [4, 4, 4, 4]
+  }
+ ]
+}

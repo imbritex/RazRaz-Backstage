@@ -1,0 +1,106 @@
+{
+ "version": "1.0.2",
+ "name": "Backstage",
+ "props": [
+  {
+   "assetPath": "room",
+   "name": "Room",
+   "position": [-808, -586],
+   "scale": 0.9,
+   "zIndex": 20
+  },
+  {
+   "alpha": 0.35,
+   "assetPath": "windows",
+   "name": "Windows",
+   "position": [-811, -588],
+   "scale": 0.9,
+   "zIndex": 19
+  },
+  {
+   "assetPath": "chair",
+   "name": "Chair",
+   "position": [-807, -582],
+   "scale": 0.9,
+   "zIndex": 25
+  },
+  {
+   "assetPath": "tvs",
+   "name": "TV's",
+   "position": [-756, -542],
+   "scale": 0.9,
+   "zIndex": 33
+  },
+  {
+   "assetPath": "lights",
+   "name": "Lights",
+   "position": [-808, -584],
+   "scale": 0.9,
+   "zIndex": 38
+  },
+  {
+   "assetPath": "stage",
+   "name": "Stage",
+   "position": [-747, -569],
+   "scale": 0.9,
+   "scroll": [0.7, 0.85]
+  },
+  {
+   "alpha": 0.2,
+   "assetPath": "#6038FF",
+   "blend": "overlay",
+   "name": "Room Shade",
+   "position": [-845, -538],
+   "scale": [
+	3000,
+	1500
+],
+   "scroll": [0, 0],
+   "zIndex": 1003
+  },
+  {
+   "alpha": 0.5,
+   "assetPath": "#D7552A",
+   "blend": "overlay",
+   "name": "BG Color",
+   "position": [-84, -39],
+   "scale": [
+	1500,
+	500
+],
+   "zIndex": 10
+  },
+  {
+   "assetPath": "tvs-glow",
+   "name": "TV's Glow",
+   "position": [-755, -543],
+   "scale": 0.9,
+   "zIndex": 34
+  },
+  {
+   "assetPath": "tvs-screen",
+   "name": "TV's Screens",
+   "position": [-755, -542],
+   "scale": 0.9,
+   "zIndex": 30
+  }
+ ],
+ "characters": {
+  "bf": {
+   "cameraOffsets": [-183, -167],
+   "position": [1089, 874],
+   "zIndex": 303
+  },
+  "dad": {
+   "cameraOffsets": [200, -50],
+   "position": [255, 847],
+   "zIndex": 203
+  },
+  "gf": {
+   "cameraOffsets": [0, -25],
+   "position": [684, 784],
+   "zIndex": 103
+  }
+ },
+ "cameraZoom": 0.8
+}

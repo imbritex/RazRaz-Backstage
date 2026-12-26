@@ -1,0 +1,64 @@
+{
+ "version": "1.0.2",
+ "name": "Razori",
+ "assetPath": "razori-assets",
+ "renderType": "animateatlas",
+ "scale": 1,
+ "healthIcon": {
+  "flipX": false,
+  "id": "razori",
+  "isPixel": false,
+  "offsets": [0, 0],
+  "scale": 1,
+  "shouldBop": true
+ },
+ "offsets": [0, 0],
+ "cameraOffsets": [0, 0],
+ "isPixel": false,
+ "singTime": 8,
+ "animations": [
+  {
+   "name": "idle",
+   "prefix": "Idle"
+  },
+  {
+   "name": "singLEFT",
+   "prefix": "Left"
+  },
+  {
+   "name": "singDOWN",
+   "prefix": "Down"
+  },
+  {
+   "name": "singUP",
+   "prefix": "Up"
+  },
+  {
+   "name": "singRIGHT",
+   "prefix": "Right"
+  },
+  {
+   "name": "staringGf",
+   "prefix": "Staring GF"
+  },
+  {
+   "name": "hit",
+   "prefix": "Hit"
+  },
+  {
+   "looped": true,
+   "name": "staringGf-hold",
+   "prefix": "Staring GF Loop"
+  }
+ ],
+ "startingAnimation": "idle",
+ "flipX": false,
+ "atlasSettings": {
+  "applyStageMatrix": false,
+  "cacheOnLoad": false,
+  "filterQuality": 1,
+  "postStageMatrixApply": false,
+  "swfMode": true,
+  "useRenderTexture": false
+ }
+}

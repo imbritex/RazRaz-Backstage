@@ -1,0 +1,50 @@
+{
+ "version": "2.2.9",
+ "songName": "Scissoring",
+ "artist": "SakiProd",
+ "charter": "DiegoT",
+ "offsets": { },
+ "playData": {
+  "songVariations": [
+   "pico"
+  ],
+  "difficulties": [
+   "easy",
+   "normal",
+   "hard"
+  ],
+  "characters": {
+   "player": "bf",
+   "girlfriend": "gf",
+   "opponent": "razori",
+   "altInstrumentals": [
+    "pico"
+   ],
+   "opponentVocals": [
+    "razori"
+   ],
+   "playerVocals": [
+    "bf"
+   ]
+  },
+  "stage": "backstage",
+  "noteStyle": "funkin",
+  "ratings": {
+   "easy": 3,
+   "normal": 4,
+   "hard": 6
+  },
+  "album": "razraz-ost",
+  "stickerPack": "standard-bf",
+  "previewEnd": 0.122444213874115
+ },
+ "generatedBy": "Friday Night Funkin' - v0.8.7",
+ "timeChanges": [
+  {
+   "t": 0,
+   "b": 0,
+   "bpm": 176,
+   "bt": [4, 4, 4, 4]
+  }
+ ]
+}
